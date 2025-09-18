@@ -20,11 +20,9 @@ A realistic Linux system usually requires at least 32 MB of RAM, but a basic Lin
 # Storage
 At least 4 MB of storage is needed for a basic Linux system.  
 
-## Block Storage
-SD/MMC/eMMC, USB mass storage, SATA, etc.  
+**Block Storage**: SD/MMC/eMMC, USB mass storage, SATA, etc.  
 
-## Raw flash storage
-NAND and NOR, with specific filesystems.  
+**Raw flash storage**: NAND and NOR, with specific filesystems.  
 
 # Communication
 Many common communication buses are supported by the Linux kernel:
