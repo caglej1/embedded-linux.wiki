@@ -117,3 +117,106 @@ The LLVM project offers an alternative compiler suite to the GNU project (GCC co
 * LLDB, debugger, <https://lldb.llvm.org/>
 * LLD, linker, <https://lld.llvm.org/>
 * And more, see <https://llvm.org/>
+
+# Toolchain Options
+These options need to be configured when building a toolchain.
+
+## Application Binary Interface (ABI)
+ABI defines the calling conventions (how functions arguments are passed, how the return value is passed, how system calls are made) and the orgainzation of structures (alignment, etc.). All binaries in a system are typically compiled with the same ABI, and the kernel must understand this ABI.  
+
+On ARM 32-bit systems, there are two main ABIs:  **_EABI_ and _EABIhf_**
+* _EABIhf_ passes floating-point arguments in floating-point registers → needs an ARM processor with a FPU (Floating Point Unit).
+
+On RISC-V, there are several ABIs: **_ilp32, ilp32f, ilp32d, lp64, lp64f, and lp64d_**
+
+## Floating Point Support
+All ARMv7-A (32-bit) and ARMv8-A (64-bit) processors have a floating point unit.  
+
+RISC-V cores with the F extension have a floating point unit.  
+
+Some older ARM cores (ARMv4/ARMv5) or some RISC-V cores may not have a floating point unit.  
+
+For processors without a floating point unit, there are two solutions for floating point computation. This decision taken at toolchain configuration time:
+* Generate hard float code and rely on the kernel to emulate the floating point instructions. This is very slow.
+* Generate soft float code, so that instead of generating floating point instructions, calls to a user space library are generated.  
+
+For processors with a floating point unit, sometimes different FPU are possible.
+For example on ARM: **_VFPv3, VFPv3-D16, VFPv4, VFPv4-D16, etc._**
+
+## CPU Optimization Flags
+GNU tools (gcc, binutils) can only be compiled for a specific target architecture at a time (ARM, x86, RISC-V...).  
+gcc offers further options:
+* `-march` allows to select a specific target instruction set.
+* `-mtune` allows to optimize code for a specific CPU.
+* For example: `-march=armv7` `-mtune=cortex-a8`
+* `-mcpu=cortex-a8` can be used instead to allow gcc to infer the target instruction set (`-march=armv7`) and cpu optimizations (`-mtune=cortex-a8`).
+* <https://gcc.gnu.org/onlinedocs/gcc/ARM-Options.html>  
+
+At the GNU toolchain compilation time, values can be chosen. They are used:
+* As the default values for the cross-compiling tools, when no other `-march`, `-mtune`, `-mcpu` options are passed.
+* To compile the C library.
+
+Note: LLVM (Clang, LLD...) utilities support multiple target architectures at once.
+
+# Obtaining a Toolchain
+Here are 3 methods of obtaining a toolchain.
+
+## Build a Toolchain Manually
+Building a cross-compiling toolchain manually is a fairly difficult process. There are lots of details to learn and many components to build with complicated configurations.  
+
+Typical process is:
+* Build dependencies of binutils/gcc (GMP, MPFR, ISL, etc.).
+* Build binutils.
+* Build a baremetal, first stage GCC.
+* Extract kernel headers from the Linux source code.
+* Build the C library using the first stage GCC.
+* Build the second stage and final GCC supporting the Linux OS and the C library.  
+
+There are many decisions to make about the components: C library, gcc and binutils versions, ABI, floating point mechanisms, etc. Not trivial to find correct combinations of these possibilities.
+
+## Pre-compiled Toolchain
+Solution that many people choose.
+* Advantage: it is the simplest and most convenient solution.
+* Drawback: you can’t fine tune the toolchain to your needs.
+
+Make sure the toolchain you find meets your requirements: CPU, endianness, C library, component versions, version of the kernel headers, ABI, soft float or hard float, etc.
+
+Some possibilities:
+* Toolchains packaged by your distribution, for example Ubuntu package [gcc-arm-linux-gnueabihf](https://packages.ubuntu.com/search?keywords=gcc-arm-linux-gnueabihf) or Fedora [gcc-arm-linux-gnu](https://packages.fedoraproject.org/pkgs/cross-gcc/gcc-arm-linux-gnu/). Often limited to ARM/ARM64 with glibc.
+* Bootlin’s GNU toolchains, most CPU architectures, with glibc/uClibc/musl, <https://toolchains.bootlin.com>
+* ARM and ARM64 toolchains released by ARM, <https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads>
+
+## Toolchain Building Utilities
+Use utilities that **automate the process of building the toolchain.**  
+
+Advantages:
+* You don’t need to mess with all the details of the build process (same as with the pre-compiled toolchain).  
+* Offers more flexibility in terms of toolchain configuration, component version selection, etc.
+* Allows to rebuild the toolchain if needed to fix a bug or security issue.
+* They also usually contain several patches that fix known issues with the different components on some architectures.
+* Multiple tools with identical principle: shell scripts or Makefile that automatically fetch, extract, configure, compile and install the different components.
+
+### Crosstool-ng
+Rewrite of the older Crosstool, with a menuconfig-like configuration system.  
+
+Feature-full: supports uClibc, glibc and musl, hard and soft float, many architectures.
+
+Actively maintained.
+
+<https://crosstool-ng.github.io/>
+
+### Root Filesystem Build System
+Many root filesystem build systems also allow the construction of a cross-compiling toolchain:
+
+**Buildroot**
+* Makefile-based. Can build glibc, uClibc and musl based toolchains, for a wide range of architectures. Use `make sdk` to only generate a toolchain.
+* <https://buildroot.org>
+
+**PTXdist**
+* Makefile-based, maintained mainly by Pengutronix, supporting only glibc and uClibc (version 2023.01 status).
+* <https://www.ptxdist.org/>
+
+**OpenEmbedded / Yocto Project**
+* A featureful, but more complicated build system, supporting only glibc and musl.
+* <https://www.openembedded.org/>
+* <https://www.yoctoproject.org/>
