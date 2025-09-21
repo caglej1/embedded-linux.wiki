@@ -137,17 +137,3 @@ Initially developed as an alternative to U-Boot to address some U-Boot shortcomi
 * Cleaner code base.
 
 <https://www.barebox.org/>
-
-# Trusted Firmware
-
-
-
-
-
-
-
-
-
-
-
-
