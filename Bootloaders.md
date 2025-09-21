@@ -137,3 +137,21 @@ Initially developed as an alternative to U-Boot to address some U-Boot shortcomi
 * Cleaner code base.
 
 <https://www.barebox.org/>
+
+# Example Boot Sequences on ARM
+See the [Trusted Firmware](https://github.com/caglej1/embedded-linux/wiki/Trusted-Firmware) wiki page to aid in understanding some of these sequences.
+
+## TI AM335x (32 bit BeagleBone): ARMv7
+<img width="700" height=auto alt="TI AM335x boot sequence" src="https://github.com/user-attachments/assets/0b113fd6-cb15-4b74-93f9-f6c71be6e291" />
+
+## NXP i.MX6: ARMv7
+<img width="700" height=auto alt="NXP iMX6 boot sequence" src="https://github.com/user-attachments/assets/b29fd1a5-44a2-4e68-bdf6-7a5c4dbd9715" />
+
+## STM32MP1: ARMv7
+<img width="700" height=auto alt="STM32MP1 boot sequence" src="https://github.com/user-attachments/assets/e9a45557-cb43-428f-b730-47ac7bc7fc1c" />
+
+## Allwinner ARMv8 Cores
+<img width="700" height=auto alt="Allwinner ARMv8 cores boot sequence" src="https://github.com/user-attachments/assets/11484be5-7c78-4652-9a6e-49b6badde3ad" />
+
+## TI AM62x (BeaglePlay): ARMv7 and ARMv8 Cores
+<img width="700" height=auto alt="TI AM62x boot sequence" src="https://github.com/user-attachments/assets/a465606f-a1ca-4a0e-a9d8-fec9dd7e0ac8" />
