@@ -100,19 +100,3 @@ OpenSBI is a reference, open-source implementation of SBI.
 <https://github.com/riscv-software-src/opensbi>
 
 <img width="200" height=auto alt="RISC-V privilege levels" src="https://github.com/user-attachments/assets/f5001eb1-a0f5-4d8b-a4e9-e1c75b5e1e4f" />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
