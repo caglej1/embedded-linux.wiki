@@ -185,17 +185,54 @@ devtmpfs is great, but its capabilities are limited, so complementary solutions 
 * and many more...
 
 ## _sysfs _Filesystem
+* `block/`, symlinks to all block devices, in `/sys/devices`
+* `bus/`, one sub-folder by type of bus.
+* `class/`, one sub-folder per class (category of devices): input, leds, pwm, etc.
+* `dev/`
+    * `block/`, one symlink per block device, named after major/minor.
+    * `char/`, one symlink per character device, named after major/minor.
+* `devices/`, all devices in the system, organized in a slightly chaotic way.
+* `firmware/`, representation of firmware data.
+    * `devicetree/`, directory and file representation of Device Tree nodes and properties.
+* `fs/`, properties related to filesystem drivers.
+* `kernel/`, properties related to various kernel subsystems.
+* `module/`, properties about kernel modules.
+* `power/`, power-management related properties.
 
+All devices are visible in _sysfs_, whether they have an interface in `/dev` or not.
+* Usually `/dev` is to access the device.
+* `/sys` is more about properties of the devices.
+    * However, some devices only have a _sysfs_ interface.
+* LED: `/sys/class/leds`
+* PWM: `/sys/class/pwm`
+* IIO: `/sys/bus/iio`
+* etc.
 
+## Accessing GPIOs
+A class of devices worth mentioning is GPIOs (_General Purpose Input Output_)
+The GPIOs can be accessed through a legacy interface in /sys/class/gpios
+* You will find many instructions on the Internet about how to drive GPIOs through this interface.
 
+However, this interface is deprecated and has multiple shortcomings:
+* GPIOs remain exported if the process using them crashes.
+* Need to compute the GPIO numbers, such numbers are not stable.
 
+A new interface recommended: [**libgpiod**](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/)
+* Based on `/dev/gpiochipx` character devices.
+* Implementing advanced features not possible with the legacy interface.
+* Of course, this is a C library.
+* But it also provides command line utilities: `gpiodetect`, `gpioset`, `gpioget` ...
+* The only constraint is to cross-compile them for your target (the legacy interface could be used without any additional software).
 
+## Other Virtual Filesystems
+**_debugfs_**
+* Conventionally mounted in `/sys/kernel/debug`
+* Contains lots of debug information from the kernel, including device related.
+* `/sys/kernel/debug/pinctrl` for pin-mux debugging, `/sys/kernel/debug/gpio` for GPIO debugging, `/sys/kernel/debug/pwm` for PWM debugging, etc.
+* <https://www.kernel.org/doc/html/latest/filesystems/debugfs.html>
 
-
-
-
-
-
-
-
-
+**_configfs_**
+* Conventionally mounted in `/sys/kernel/config`
+* Allows to manage configuration of advanced kernel mechanisms.
+* Example: configuration of USB gadget functionalities.
+* [Documentation/filesystems/configfs.rst](https://elixir.bootlin.com/linux/v6.16.8/source/Documentation/filesystems/configfs.rst)
