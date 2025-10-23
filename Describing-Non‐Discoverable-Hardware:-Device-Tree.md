@@ -24,16 +24,21 @@ Allows the operating system or bootloader to know things like:
 
 These details **cannot** be guessed by the operating system/bootloader.
 
+# Ways to Describe Non-Discoverable Hardware
+1. Directly in the **OS/bootloader code**
+* Using compiled data structures, typically in C.
+* How it was done on most embedded platforms in Linux, U-Boot.
+* Considered not maintainable/sustainable on ARM32, which motivated the move to another solution.
+2. Using *ACPI* tables
+* On x86 systems, but also on a subset of ARM64 platforms.
+* Tables provided by the firmware.
+3. Using a **Device Tree**
+* Originates from **OpenFirmware**, defined by Sun, used on SPARC and PowerPC.
+    * That’s why many Linux/U-Boot functions related to DT have a `of_` prefix.
+* Now used most embedded-oriented CPU architectures that run Linux: ARC, ARM64, RISC-V, ARM32, PowerPC, Xtensa, MIPS, etc.
+* Writing/tweaking a DT is now always necessary when porting Linux to a new board.
 
+# More Details
+See this pdf to dive into more details.
 
-
-
-
-
-
-
-
-
-
-
-
+[device-tree-101.pdf](https://github.com/user-attachments/files/23100252/device-tree-101.pdf)
